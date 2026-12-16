@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>BIKES - Gestión y Cuentas</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ENCABEZADO -->
+  <header>
+    <div>
+      <h1>BIKES <span class="rojo">TALLER</span></h1>
+      <span class="badge">Control de Motos, Repuestos y Caja</span>
+    </div>
+    <button id="btn-nuevo-gasto" class="btn-gasto-top">- Gasto</button>
+  </header>
+
+  <!-- RESUMEN FINANCIERO -->
+  <section class="panel-cuentas">
+    <div class="caja-card">
+      <span>Total Cobrado</span>
+      <strong id="kpi-cobrado" class="verde">$0</strong>
+    </div>
+    <div class="caja-card">
+      <span>Por Cobrar (Motos)</span>
+      <strong id="kpi-por-cobrar" class="rojo-texto">$0</strong>
+    </div>
+    <div class="caja-card">
+      <span>Gastos Taller</span>
+      <strong id="kpi-gastos" class="naranja">$0</strong>
+    </div>
+    <div class="caja-card destacada">
+      <span>Mano Obra Libre</span>
+      <strong id="kpi-libre" class="verde">$0</strong>
+    </div>
+  </section>
+
+  <!-- PANTALLA 1: PANEL PRINCIPAL -->
+  <div id="vista-panel">
+    <div class="buscador-box">
+      <input type="text" id="input-buscar" placeholder="🔍 Buscar placa, moto o cliente..." autocomplete="off">
+      <button type="button" id="btn-limpiar-busqueda" class="oculto">✕</button>
+    </div>
+
+    <div class="tabs-estado" id="tabs-estado">
+      <button class="tab-btn activo" data-estado="Activas">En Taller</button>
+      <button class="tab-btn" data-estado="PorCobrar">💸 Con Saldo</button>
+      <button class="tab-btn" data-estado="Entregada">✅ Entregadas</button>
+      <button class="tab-btn" data-estado="Clientes">👥 Clientes</button>
+      <button class="tab-btn" data-estado="Gastos">📉 Gastos</button>
+    </div>
+
+    <ul id="lista-ordenes"></ul>
+    <ul id="lista-clientes" class="oculto"></ul>
+    <ul id="lista-gastos" class="oculto"></ul>
+
+    <footer class="barra-inferior">
+      <button id="btn-nueva-orden" class="btn-principal">+ Ingresar Moto al Taller</button>
+    </footer>
+  </div>
+
+  <!-- PANTALLA 2: RECEPCIÓN DE MOTO -->
+  <div id="vista-nueva" class="oculto">
+    <div class="sub-header">
+      <h2>🏍️ Recepción de Moto</h2>
+      <button id="btn-cancelar-nueva" class="btn-secundario">Cancelar</button>
+    </div>
+
+    <!-- Sugerencia de cliente recurrente -->
+    <div id="box-sugerencia" class="sugerencia-cliente oculto"></div>
+
+    <form id="form-orden" class="formulario">
+      <div class="fila-doble">
+        <div class="campo">
+          <label>Placa *</label>
+          <input type="text" id="placa" placeholder="ABC12D" maxlength="7" required style="text-transform: uppercase;" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label>Cilindraje (cc) *</label>
+          <input type="text" id="cilindraje" placeholder="Ej: 150cc / 650cc" required>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label>Marca y Modelo de Moto *</label>
+        <input type="text" id="modelo" placeholder="Ej: Yamaha MT-03 / AKT NKD" required>
+      </div>
+
+      <div class="fila-doble">
+        <div class="campo">
+          <label>Nombre Cliente *</label>
+          <input type="text" id="cliente" placeholder="Nombre del dueño" required autocomplete="off">
+        </div>
+        <div class="campo">
+          <label>WhatsApp *</label>
+          <input type="tel" id="telefono" placeholder="3001234567" maxlength="10" required>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label>¿Tiene rayones o daños estéticos al entrar? *</label>
+        <select id="tiene-rayones">
+          <option value="No presenta rayones ni daños visibles">No, entra limpia / sin rayones</option>
+          <option value="Sí presenta rayones / detalles">Sí, presenta rayones o golpes</option>
+        </select>
+        <input type="text" id="detalle-rayones" placeholder="Especifica dónde (ej: Rayón en tanque y tapa derecha)" class="mt-6">
+      </div>
+
+      <div class="campo">
+        <label>Causa probable / Trabajo a realizar *</label>
+        <textarea id="diagnostico" rows="3" placeholder="Ej: Falla en encendido, posible bobina o carburación. Se realizará sincronización..." required></textarea>
+      </div>
+
+      <button type="submit" class="btn-principal">Guardar Ingreso</button>
+    </form>
+  </div>
+
+  <!-- PANTALLA 3: DETALLE, REPUESTOS, PAGOS Y WHATSAPP -->
+  <div id="vista-detalle" class="oculto">
+    <div class="sub-header">
+      <button id="btn-volver-panel" class="btn-secundario">← Volver</button>
+      <button id="btn-eliminar-orden" class="btn-borrar-orden">🗑 Borrar</button>
+    </div>
+
+    <div id="info-cabecera-orden" class="tarjeta-detalle"></div>
+
+    <!-- Botón Mensaje 1: Comprobante de Ingreso -->
+    <button id="btn-wsp-ingreso" class="btn-wsp-azul">📲 1. Enviar Comprobante de Ingreso (Rayones y Daño)</button>
+
+    <!-- Estado de la moto -->
+    <div class="tarjeta-detalle mt-12">
+      <label class="titulo-seccion">Estado actual de la moto:</label>
+      <div class="selector-estados" id="selector-estados">
+        <button type="button" data-val="En Proceso">🔵 En Proceso</button>
+        <button type="button" data-val="Lista">🟢 Lista</button>
+        <button type="button" data-val="Entregada">✅ Entregada</button>
+      </div>
+    </div>
+
+    <!-- Repuestos y Mano de Obra -->
+    <div class="tarjeta-detalle">
+      <label class="titulo-seccion">Repuestos y Mano de Obra:</label>
+      <form id="form-item-costo" class="form-costo-pro">
+        <input type="text" id="item-desc" placeholder="Nombre del repuesto o trabajo..." required>
+        <div class="fila-costo-grid">
+          <select id="item-origen">
+            <option value="Repuesto Taller">⚙️ Repuesto (Taller)</option>
+            <option value="Repuesto Cliente">📦 Repuesto (Trajo Cliente)</option>
+            <option value="Mano de Obra">🔧 Mano de Obra</option>
+          </select>
+          <input type="number" id="item-valor" placeholder="$ Precio" required>
+        </div>
+        <div class="fila-costo-bottom">
+          <select id="item-pagado">
+            <option value="false">❌ NO PAGO (Debe)</option>
+            <option value="true">✅ PAGO (Cancelado)</option>
+          </select>
+          <button type="submit">+ Agregar</button>
+        </div>
+      </form>
+
+      <ul id="lista-items-costo" class="lista-costos"></ul>
+
+      <div class="resumen-plata">
+        <div class="linea-plata">
+          <span>Ya Pagado:</span>
+          <strong id="subtotal-pagado" class="verde">$0</strong>
+        </div>
+        <div class="linea-plata">
+          <span>Saldo Pendiente (No Pago):</span>
+          <strong id="subtotal-debe" class="rojo-texto">$0</strong>
+        </div>
+        <div class="linea-plata total-final">
+          <span>TOTAL GENERAL:</span>
+          <strong id="total-orden">$0</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botón Mensaje 2: Informe Final y Cobro -->
+    <button id="btn-wsp-entrega" class="btn-wsp-verde">📲 2. Enviar Cuenta Final y Aviso de Entrega</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
