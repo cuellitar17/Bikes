@@ -484,11 +484,10 @@ btnWspEntrega.addEventListener('click', () => {
 
 function enviarWhatsApp(telefono, texto) {
   const telLimpio = telefono ? telefono.replace(/\D/g, '') : '';
-  const baseWsp = 'https:' + '//' + 'https://whatsapp.com';
   const url = telLimpio
-    ? baseWsp + '?phone=57' + telLimpio + '&text=' + encodeURIComponent(texto)
-    : baseWsp + '?text=' + encodeURIComponent(texto);
-  window.open(url, '_blank');
+    ? 'https://whatsapp.com' + telLimpio + '&text=' + encodeURIComponent(texto)
+    : 'https://whatsapp.com' + encodeURIComponent(texto);
+  window.location.href = url;
 }
 
 btnVolverPanel.addEventListener('click', () => {
