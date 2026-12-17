@@ -6,15 +6,20 @@
   <meta name="theme-color" content="#0a0a0a">
   <title>BIKES - Gestión y Cuentas</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <!-- ENCABEZADO -->
   <header>
-    <div>
-      <h1>BIKES <span class="rojo">TALLER</span></h1>
-      <span class="badge">Control de Motos, Repuestos y Caja</span>
+    <div class="header-brand">
+      <img src="icon.png" alt="Logo BIKES" class="logo-header" onerror="this.style.display='none'">
+      <div>
+        <h1>BIKES <span class="rojo">TALLER</span></h1>
+        <span class="badge">Control de Motos, Repuestos y Caja</span>
+      </div>
     </div>
     <button id="btn-nuevo-gasto" class="btn-gasto-top">- Gasto</button>
   </header>

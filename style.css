@@ -1,4 +1,4 @@
-* {
+v* {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -30,8 +30,22 @@ header {
   border-bottom: 3px solid #d32f2f;
 }
 
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-header {
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid #d32f2f;
+}
+
 h1 {
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 900;
   letter-spacing: 1px;
 }
@@ -45,7 +59,7 @@ h1 {
   display: inline-block;
   margin-top: 2px;
   color: #999;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
 
 .btn-gasto-top {

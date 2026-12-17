@@ -1,10 +1,11 @@
-const CACHE_NAME = 'bikes-taller-v1';
+const CACHE_NAME = 'bikes-taller-v3';
 const ARCHIVOS = [
   './',
   './index.html',
   './style.css',
   './script.js',
-  './manifest.json'
+  './manifest.json',
+  './icon.png'
 ];
 
 self.addEventListener('install', (e) => {

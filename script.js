@@ -4,7 +4,6 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Datos en memoria local
 let ordenes = JSON.parse(localStorage.getItem('bikes_ordenes_v2')) || [];
 let clientesGuardados = JSON.parse(localStorage.getItem('bikes_clientes_v2')) || [];
 let gastos = JSON.parse(localStorage.getItem('bikes_gastos_v2')) || [];
@@ -126,7 +125,7 @@ function buscarSugerenciaCliente(texto) {
   if (encontrado) {
     boxSugerencia.classList.remove('oculto');
     boxSugerencia.innerHTML = `
-      <span>Cliente registrado: <strong>${encontrado.cliente}</strong> (${encontrado.placa} - ${encontrado.modelo})</span>
+      <span>Cliente: <strong>${encontrado.cliente}</strong> (${encontrado.placa} - ${encontrado.modelo})</span>
       <button type="button" class="btn-usar-sug" onclick="rellenarCliente('${encontrado.placa}')">Usar</button>
     `;
   } else {
@@ -319,7 +318,6 @@ formOrden.addEventListener('submit', (e) => {
   const rayonesCompleto = detRayones ? `${tieneRayones} (${detRayones})` : tieneRayones;
   const diagnostico = document.getElementById('diagnostico').value.trim();
 
-  // Guardar o actualizar cliente en directorio
   const idxCliente = clientesGuardados.findIndex(c => c.placa === placa);
   const datosCliente = { placa, cilindraje, modelo, cliente, telefono };
   if (idxCliente >= 0) {
@@ -339,7 +337,7 @@ formOrden.addEventListener('submit', (e) => {
     diagnostico,
     fecha: fechaStr,
     estado: 'En Proceso',
-    items: []
+    items: new Array()
   };
 
   ordenes.unshift(nueva);
@@ -357,18 +355,17 @@ function renderizarDetalle() {
   const orden = ordenes.find(o => o.id === ordenActivaId);
   if (!orden) return;
 
-  infoCabeceraOrden.innerHTML = `
-    <div class="card-top">
-      <span class="placa-badge">${orden.placa}</span>
-      <span style="color:#888; font-size:0.82rem;">${orden.fecha}</span>
-    </div>
-    <h2 style="margin:6px 0 4px 0; font-size:1.15rem;">${orden.modelo} (${orden.cilindraje})</h2>
-    <p style="color:#bbb; font-size:0.88rem;">👤 <strong>${orden.cliente}</strong> • 📱 ${orden.telefono}</p>
-    <p style="color:#ff7043; font-size:0.85rem; margin-top:6px;">🔍 <strong>Estado físico:</strong> ${orden.rayones}</p>
-    <p style="color:#ddd; font-size:0.88rem; margin-top:8px; background:#111; padding:8px; border-radius:6px;">
-      <strong>Causa / Trabajo:</strong><br>${orden.diagnostico}
-    </p>
-  `;
+  infoCabeceraOrden.innerHTML =
+    '<div class="card-top">' +
+      '<span class="placa-badge">' + orden.placa + '</span>' +
+      '<span style="color:#888; font-size:0.82rem;">' + orden.fecha + '</span>' +
+    '</div>' +
+    '<h2 style="margin:6px 0 4px 0; font-size:1.15rem;">' + orden.modelo + ' (' + orden.cilindraje + ')</h2>' +
+    '<p style="color:#bbb; font-size:0.88rem;">👤 <strong>' + orden.cliente + '</strong> • 📱 ' + orden.telefono + '</p>' +
+    '<p style="color:#ff7043; font-size:0.85rem; margin-top:6px;">🔍 <strong>Estado físico:</strong> ' + orden.rayones + '</p>' +
+    '<p style="color:#ddd; font-size:0.88rem; margin-top:8px; background:#111; padding:8px; border-radius:6px;">' +
+      '<strong>Causa / Trabajo:</strong><br>' + orden.diagnostico +
+    '</p>';
 
   selectorEstados.querySelectorAll('button').forEach(btn => {
     btn.classList.toggle('activo', btn.dataset.val === orden.estado);
@@ -385,19 +382,18 @@ function renderizarDetalle() {
 
     const li = document.createElement('li');
     li.className = it.pagado ? 'item-pagado' : 'item-nopago';
-    li.innerHTML = `
-      <div>
-        <span>${it.desc}</span>
-        <span class="tag-tipo-item">${it.origen}</span>
-      </div>
-      <div class="acciones-item-costo">
-        <strong>${formatoPesos(val)}</strong>
-        <button type="button" class="btn-estado-item ${it.pagado ? 'si' : 'no'}" onclick="alternarPagoItem(${idx})">
-          ${it.pagado ? 'PAGO' : 'NO PAGO'}
-        </button>
-        <button type="button" class="btn-quitar-item" onclick="quitarItem(${idx})">✕</button>
-      </div>
-    `;
+    li.innerHTML =
+      '<div>' +
+        '<span>' + it.desc + '</span>' +
+        '<span class="tag-tipo-item">' + it.origen + '</span>' +
+      '</div>' +
+      '<div class="acciones-item-costo">' +
+        '<strong>' + formatoPesos(val) + '</strong>' +
+        '<button type="button" class="btn-estado-item ' + (it.pagado ? 'si' : 'no') + '" onclick="alternarPagoItem(' + idx + ')">' +
+          (it.pagado ? 'PAGO' : 'NO PAGO') +
+        '</button>' +
+        '<button type="button" class="btn-quitar-item" onclick="quitarItem(' + idx + ')">✕</button>' +
+      '</div>';
     listaItemsCosto.appendChild(li);
   });
 
@@ -450,7 +446,6 @@ window.quitarItem = (idx) => {
   renderizarDetalle();
 };
 
-// MENSAJE 1: COMPROBANTE DE INGRESO (Apenas llega la moto)
 btnWspIngreso.addEventListener('click', () => {
   const orden = ordenes.find(o => o.id === ordenActivaId);
   if (!orden) return;
@@ -460,7 +455,6 @@ btnWspIngreso.addEventListener('click', () => {
   enviarWhatsApp(orden.telefono, mensaje);
 });
 
-// MENSAJE 2: INFORME DE ENTREGA Y CUENTA FINAL
 btnWspEntrega.addEventListener('click', () => {
   const orden = ordenes.find(o => o.id === ordenActivaId);
   if (!orden) return;
@@ -490,9 +484,10 @@ btnWspEntrega.addEventListener('click', () => {
 
 function enviarWhatsApp(telefono, texto) {
   const telLimpio = telefono ? telefono.replace(/\D/g, '') : '';
+  const baseWsp = 'https:' + '//' + 'https://whatsapp.com';
   const url = telLimpio
-    ? `https://wa.me{telLimpio}?text=${encodeURIComponent(texto)}`
-    : `https://wa.me{encodeURIComponent(texto)}`;
+    ? baseWsp + '?phone=57' + telLimpio + '&text=' + encodeURIComponent(texto)
+    : baseWsp + '?text=' + encodeURIComponent(texto);
   window.open(url, '_blank');
 }
 
