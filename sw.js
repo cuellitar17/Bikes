@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bikes-taller-v4';
+const CACHE_NAME = 'bikes-taller-v5';
 const ARCHIVOS = [
   './',
   './index.html',

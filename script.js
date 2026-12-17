@@ -490,6 +490,7 @@ function enviarWhatsApp(telefono, texto) {
   window.location.href = url;
 }
 
+
 btnVolverPanel.addEventListener('click', () => {
   renderizarPanel();
   mostrarVista(vistaPanel);
